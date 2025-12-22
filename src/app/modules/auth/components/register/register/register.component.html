@@ -1,0 +1,283 @@
+<div class="min-h-screen bg-gradient-to-br from-primary-50 to-gray-100 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-md w-full space-y-8">
+    <!-- Logo & Title -->
+    <div class="text-center">
+      <div class="flex justify-center">
+        <div class="w-16 h-16 bg-primary-600 rounded-2xl flex items-center justify-center shadow-hard">
+          <span class="text-white text-2xl font-bold">ERP</span>
+        </div>
+      </div>
+      <h2 class="mt-6 text-3xl font-extrabold text-gray-900">
+        Complete Your Registration
+      </h2>
+      <p class="mt-2 text-sm text-gray-600">
+        Or
+        <a routerLink="/auth/login" class="font-medium text-primary-600 hover:text-primary-500">
+          sign in to existing account
+        </a>
+      </p>
+    </div>
+
+    <!-- Card -->
+    <div class="card animate-fade-in">
+      <!-- Token Status -->
+      <div *ngIf="!tokenChecked" class="flex items-center justify-center py-8">
+        <div class="flex flex-col items-center">
+          <svg class="animate-spin h-8 w-8 text-primary-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <p class="mt-2 text-sm text-gray-600">Validating registration token...</p>
+        </div>
+      </div>
+
+      <!-- Invalid Token -->
+      <div *ngIf="tokenChecked && !tokenValid" class="text-center py-8">
+        <div class="alert alert-danger">
+          <div class="flex items-center">
+            <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+            </svg>
+            {{ errorMessage || 'Invalid or expired registration token' }}
+          </div>
+        </div>
+        <a routerLink="/auth/login" class="btn-primary mt-4 inline-block">
+          Return to Login
+        </a>
+      </div>
+
+      <!-- Registration Form -->
+      <form *ngIf="tokenChecked && tokenValid" [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="space-y-6">
+        <!-- Success Message -->
+        <div *ngIf="successMessage" class="alert alert-success">
+          <div class="flex items-center">
+            <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+            </svg>
+            {{ successMessage }}
+          </div>
+        </div>
+
+        <!-- Error Message -->
+        <div *ngIf="errorMessage" class="alert alert-danger">
+          <div class="flex items-center">
+            <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+            </svg>
+            {{ errorMessage }}
+          </div>
+        </div>
+
+        <!-- Username -->
+        <div>
+          <label for="username" class="form-label">
+            Username
+          </label>
+          <input
+            id="username"
+            type="text"
+            formControlName="username"
+            [class.border-danger-300]="username?.invalid && username?.touched"
+            class="form-input"
+            placeholder="Choose a username"
+          />
+          <div *ngIf="username?.invalid && username?.touched" class="form-error">
+            <span *ngIf="username?.hasError('required')">Username is required</span>
+            <span *ngIf="username?.hasError('minlength')">Username must be at least 3 characters</span>
+            <span *ngIf="username?.hasError('maxlength')">Username cannot exceed 20 characters</span>
+            <span *ngIf="username?.hasError('pattern')">Username can only contain letters, numbers, dots, hyphens, and underscores</span>
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div>
+          <label for="password" class="form-label">
+            Password
+          </label>
+          <div class="relative">
+            <input
+              id="password"
+              [type]="showPassword ? 'text' : 'password'"
+              formControlName="password"
+              [class.border-danger-300]="password?.invalid && password?.touched"
+              class="form-input pr-10"
+              placeholder="Create a strong password"
+            />
+            <button
+              type="button"
+              (click)="showPassword = !showPassword"
+              class="absolute inset-y-0 right-0 pr-3 flex items-center"
+              [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+            >
+              <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path *ngIf="!showPassword" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path *ngIf="!showPassword" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                <path *ngIf="showPassword" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L6.59 6.59m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+              </svg>
+            </button>
+          </div>
+          
+          <!-- Password Strength Meter -->
+          <div *ngIf="password?.value" class="mt-2">
+            <div class="flex justify-between mb-1">
+              <span class="text-sm font-medium text-gray-700">Password Strength:</span>
+              <span class="text-sm font-medium" [ngClass]="{
+                'text-danger-600': getPasswordStrengthScore() <= 2,
+                'text-warning-600': getPasswordStrengthScore() === 3,
+                'text-success-600': getPasswordStrengthScore() >= 4
+              }">
+                {{ getPasswordStrengthText() }}
+              </span>
+            </div>
+            <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+              <div class="h-full transition-all duration-300" 
+                   [ngClass]="getPasswordStrengthColor()"
+                   [style.width.%]="getPasswordStrengthScore() * 20">
+              </div>
+            </div>
+            
+            <!-- Password Requirements -->
+            <div class="mt-3 grid grid-cols-2 gap-2 text-sm">
+              <div class="flex items-center" [ngClass]="{'text-success-600': passwordStrength.length, 'text-gray-500': !passwordStrength.length}">
+                <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                  <path *ngIf="passwordStrength.length" fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                  <path *ngIf="!passwordStrength.length" fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                </svg>
+                At least 8 characters
+              </div>
+              <div class="flex items-center" [ngClass]="{'text-success-600': passwordStrength.uppercase, 'text-gray-500': !passwordStrength.uppercase}">
+                <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                  <path *ngIf="passwordStrength.uppercase" fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                  <path *ngIf="!passwordStrength.uppercase" fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                </svg>
+                One uppercase letter
+              </div>
+              <div class="flex items-center" [ngClass]="{'text-success-600': passwordStrength.lowercase, 'text-gray-500': !passwordStrength.lowercase}">
+                <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                  <path *ngIf="passwordStrength.lowercase" fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                  <path *ngIf="!passwordStrength.lowercase" fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                </svg>
+                One lowercase letter
+              </div>
+              <div class="flex items-center" [ngClass]="{'text-success-600': passwordStrength.special, 'text-gray-500': !passwordStrength.special}">
+                <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                  <path *ngIf="passwordStrength.special" fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                  <path *ngIf="!passwordStrength.special" fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                </svg>
+                One special character
+              </div>
+            </div>
+          </div>
+          
+          <div *ngIf="password?.invalid && password?.touched" class="form-error">
+            <span *ngIf="password?.hasError('required')">Password is required</span>
+            <span *ngIf="password?.hasError('minlength')">Password must be at least 8 characters</span>
+            <span *ngIf="password?.hasError('uppercase')">Password must contain at least one uppercase letter</span>
+            <span *ngIf="password?.hasError('lowercase')">Password must contain at least one lowercase letter</span>
+            <span *ngIf="password?.hasError('number')">Password must contain at least one number</span>
+            <span *ngIf="password?.hasError('special')">Password must contain at least one special character</span>
+          </div>
+        </div>
+
+        <!-- Confirm Password -->
+        <div>
+          <label for="confirmPassword" class="form-label">
+            Confirm Password
+          </label>
+          <div class="relative">
+            <input
+              id="confirmPassword"
+              [type]="showConfirmPassword ? 'text' : 'password'"
+              formControlName="confirmPassword"
+              [class.border-danger-300]="confirmPassword?.invalid && confirmPassword?.touched"
+              class="form-input pr-10"
+              placeholder="Confirm your password"
+            />
+            <button
+              type="button"
+              (click)="showConfirmPassword = !showConfirmPassword"
+              class="absolute inset-y-0 right-0 pr-3 flex items-center"
+              [attr.aria-label]="showConfirmPassword ? 'Hide password' : 'Show password'"
+            >
+              <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path *ngIf="!showConfirmPassword" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path *ngIf="!showConfirmPassword" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                <path *ngIf="showConfirmPassword" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L6.59 6.59m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+              </svg>
+            </button>
+          </div>
+          <div *ngIf="confirmPassword?.invalid && confirmPassword?.touched" class="form-error">
+            <span *ngIf="confirmPassword?.hasError('required')">Please confirm your password</span>
+            <span *ngIf="registerForm.hasError('mismatch') && confirmPassword?.touched">Passwords do not match</span>
+          </div>
+        </div>
+
+        <!-- Optional Fields -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div>
+            <label for="firstName" class="form-label">
+              First Name (Optional)
+            </label>
+            <input
+              id="firstName"
+              type="text"
+              formControlName="firstName"
+              class="form-input"
+              placeholder="First name"
+            />
+          </div>
+          <div>
+            <label for="lastName" class="form-label">
+              Last Name (Optional)
+            </label>
+            <input
+              id="lastName"
+              type="text"
+              formControlName="lastName"
+              class="form-input"
+              placeholder="Last name"
+            />
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div>
+          <button
+            type="submit"
+            [disabled]="registerForm.invalid || isLoading"
+            class="w-full btn-primary py-3 px-4 text-base font-medium"
+          >
+            <span *ngIf="!isLoading">Complete Registration</span>
+            <span *ngIf="isLoading" class="flex items-center justify-center">
+              <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              Creating Account...
+            </span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Back to Login -->
+      <div *ngIf="tokenChecked && tokenValid" class="mt-6 text-center">
+        <p class="text-sm text-gray-600">
+          Already have an account?
+          <a routerLink="/auth/login" class="font-medium text-primary-600 hover:text-primary-500">
+            Sign in
+          </a>
+        </p>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="text-center text-sm text-gray-500">
+      <p>By completing registration, you agree to our</p>
+      <p class="mt-1">
+        <a href="#" class="hover:text-gray-700">Terms of Service</a>
+        <span class="mx-2">•</span>
+        <a href="#" class="hover:text-gray-700">Privacy Policy</a>
+      </p>
+    </div>
+  </div>
+</div>
